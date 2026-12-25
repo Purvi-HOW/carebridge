@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: #f2f2ee; color: #0b0d13; }
+body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid #0b0d13; outline-offset: 3px; }
+
+@layer components {
+  .eyebrow { @apply font-mono text-[11px] uppercase tracking-[0.24em] text-subtle; }
+  .index { @apply font-mono text-[10px] uppercase tracking-[0.16em] text-subtle; }
+  .card { @apply border border-line bg-raised; }
+  .btn { @apply inline-flex h-10 items-center justify-center gap-2 border border-ink bg-raised px-4 text-sm font-semibold text-ink transition-colors hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:border-line disabled:text-line-strong disabled:hover:bg-raised; }
+  .btn-primary { @apply border-lime bg-lime hover:border-ink; }
+  .btn-dark { @apply bg-ink text-paper hover:bg-raised hover:text-ink; }
+  .btn-quiet { @apply border-line text-muted hover:border-ink; }
+  .btn-sm { @apply h-8 px-3 text-[13px]; }
+  .input { @apply h-10 w-full border border-line-strong bg-raised px-3 text-sm text-ink placeholder:text-subtle focus:border-ink focus:outline-none; }
+  .label { @apply mb-1.5 block font-mono text-[10px] uppercase tracking-[0.16em] text-subtle; }
+  .h1 { @apply font-display text-[40px] font-bold leading-[1.05] tracking-[-0.03em]; }
+  .h2 { @apply font-display text-2xl font-bold leading-tight tracking-[-0.02em]; }
+  .t { @apply w-full border-separate border-spacing-0 overflow-clip border border-line bg-raised; }
+  .t th { @apply border-b border-line px-3.5 py-3 text-left font-mono text-[10px] font-normal uppercase tracking-[0.16em] text-subtle; }
+  .t td { @apply border-b border-soft px-3.5 py-3 align-middle text-sm; }
+  .t tbody tr:last-child td { @apply border-b-0; }
+}
+
+@keyframes arrive { from { background: #e4f7b5; } to { background: transparent; } }
+.arrive td { animation: arrive 4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .arrive td { animation: none; background: #f4fbe3; } }
