@@ -1,6 +1,7 @@
 import "server-only";
 import { isPreview } from "../preview/flag";
 import { memoryStore } from "./memory";
+import { firestoreStore } from "./firestore";
 
 export type Row = Record<string, any>;
 export type Op = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in";
@@ -37,13 +38,8 @@ let cached: Store | null = null;
 
 export function store(): Store {
   if (cached) return cached;
-  if (isPreview()) cached = memoryStore();
-  else {
-    // Loaded lazily so preview mode never needs firebase-admin credentials.
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const { firestoreStore } = require("./firestore") as typeof import("./firestore");
-    cached = firestoreStore();
-  }
+  // Firebase credentials are only read on first use, so preview mode needs none.
+  cached = isPreview() ? memoryStore() : firestoreStore();
   return cached;
 }
 
