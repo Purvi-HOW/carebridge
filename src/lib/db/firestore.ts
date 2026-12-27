@@ -9,12 +9,24 @@ import type { Row, Store } from "./store";
  * FIREBASE_PRIVATE_KEY (from a service-account JSON). With the Firebase emulators,
  * FIRESTORE_EMULATOR_HOST / FIREBASE_AUTH_EMULATOR_HOST are picked up automatically.
  */
+function normalizeKey(raw?: string) {
+  if (!raw) return undefined;
+  let k = raw.trim();
+  if ((k.startsWith('"') && k.endsWith('"')) || (k.startsWith("'") && k.endsWith("'"))) k = k.slice(1, -1);
+  k = k.replace(/\\r/g, "").replace(/\r/g, "").replace(/\\n/g, "\n").trim();
+  const m = k.match(/-----BEGIN PRIVATE KEY-----([\s\S]*?)-----END PRIVATE KEY-----/);
+  if (!m) return k;
+  const body = m[1].replace(/\s+/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
+}
+
 export function adminApp(): App {
   const existing = getApps()[0];
   if (existing) return existing;
   const projectId = process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const privateKey = normalizeKey(process.env.FIREBASE_PRIVATE_KEY);
   if (clientEmail && privateKey) return initializeApp({ credential: cert({ projectId, clientEmail, privateKey }), projectId });
   if (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST) return initializeApp({ projectId: projectId || "demo-carebridge" });
   throw new Error("Firebase is not configured: set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.");
